@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <style>
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        .cropper-container {
+            max-width: 100%;
+        }
+        .profile-pic-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #667eea;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-500 via-purple-500 to-purple-600 min-h-screen p-5 text-gray-800">
+    <div class="max-w-7xl mx-auto">
+        <header class="text-center text-white mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold mb-2 drop-shadow-lg">Resume Builder</h1>
+            <p class="text-lg md:text-xl opacity-90">Create your professional resume in minutes</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            <!-- Resume Form Section -->
+            <section class="bg-white rounded-xl p-8 shadow-2xl">
+                <form id="resumeForm">
+                    <!-- Personal Details -->
+                    <div class="mb-8 pb-6 border-b border-gray-200 last:border-b-0">
+                        <h2 class="text-2xl font-bold text-indigo-600 mb-5">Personal Details</h2>
+                        
+                        <!-- Profile Picture Section -->
+                        <div class="mb-6">
+                            <label class="font-semibold mb-3 block text-sm text-gray-700">Profile Picture</label>
+                            <div class="flex flex-col md:flex-row items-start gap-4">
+                                <div class="flex-shrink-0">
+                                    <div id="profilePicPreview" class="w-32 h-32 rounded-full bg-gray-200 border-3 border-indigo-500 flex items-center justify-center overflow-hidden">
+                                        <img id="profilePicDisplay" src="" alt="Profile" class="profile-pic-preview hidden">
+                                        <span id="profilePicPlaceholder" class="text-gray-400 text-sm">No Image</span>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col gap-2 flex-1">
+                                    <input type="file" id="profilePicInput" accept="image/*" class="hidden">
+                                    <button type="button" id="uploadProfilePicBtn" class="px-4 py-2 bg-indigo-500 text-white rounded-lg text-sm font-semibold cursor-pointer transition-all duration-300 hover:bg-indigo-600 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-300">
+                                        Upload Photo
+                                    </button>
+                                    <button type="button" id="removeProfilePicBtn" class="px-4 py-2 bg-red-500 text-white rounded-lg text-sm font-semibold cursor-pointer transition-all duration-300 hover:bg-red-600 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-red-300 hidden">
+                                        Remove Photo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 gap-4 mb-4">
+                            <div class="flex flex-col">
+                                <label for="fullName" class="font-semibold mb-2 text-sm text-gray-700">Full Name *</label>
+                                <input type="text" id="fullName" name="fullName" required 
+                                    class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div class="flex flex-col">
+                                <label for="phone" class="font-semibold mb-2 text-sm text-gray-700">Phone Number *</label>
+                                <input type="tel" id="phone" name="phone" required 
+                                    class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                            </div>
+                            <div class="flex flex-col">
+                                <label for="email" class="font-semibold mb-2 text-sm text-gray-700">Email *</label>
+                                <input type="email" id="email" name="email" required 
+                                    class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 gap-4">
+                            <div class="flex flex-col">
+                                <label for="linkedin" class="font-semibold mb-2 text-sm text-gray-700">LinkedIn Profile</label>
+                                <input type="text" id="linkedin" name="linkedin" placeholder="linkedin/in/yourprofile" 
+                                    class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technical Skills Section -->
+                    <div class="mb-8 pb-6 border-b border-gray-200 last:border-b-0">
+                        <h2 class="text-2xl font-bold text-indigo-600 mb-5">Technical Skills</h2>
+                        <div class="grid grid-cols-1 gap-4">
+                            <div class="flex flex-col">
+                                <label for="languages" class="font-semibold mb-2 text-sm text-gray-700">Languages (comma-separated)</label>
+                                <input type="text" id="languages" name="languages" placeholder="e.g., C, C++, Python, JavaScript" 
+                                    class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                            </div>
+                            <div class="flex flex-col">
+                                <label for="technologies" class="font-semibold mb-2 text-sm text-gray-700">Technologies (comma-separated)</label>
+                                <input type="text" id="technologies" name="technologies" placeholder="e.g., Git, GitHub, React.js" 
+                                    class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                            </div>
+                            <div class="flex flex-col">
+                                <label for="libraries" class="font-semibold mb-2 text-sm text-gray-700">Libraries (comma-separated)</label>
+                                <input type="text" id="libraries" name="libraries" placeholder="e.g., React.js, Node.js, Tailwind" 
+                                    class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                            </div>
+                            <div class="flex flex-col">
+                                <label for="csFundamentals" class="font-semibold mb-2 text-sm text-gray-700">CS Fundamentals (comma-separated)</label>
+                                <input type="text" id="csFundamentals" name="csFundamentals" placeholder="e.g., Data Structures, Algorithms, OOPS" 
+                                    class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Experience Section -->
+                    <div class="mb-8 pb-6 border-b border-gray-200 last:border-b-0">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-5 gap-4">
+                            <h2 class="text-2xl font-bold text-indigo-600">Experience</h2>
+                            <button type="button" class="px-5 py-2.5 bg-indigo-500 text-white rounded-lg text-sm font-semibold cursor-pointer transition-all duration-300 hover:bg-indigo-600 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-300" id="addExperience">+ Add Experience</button>
+                        </div>
+                        <div id="experienceContainer">
+                            <div class="experience-entry bg-gray-50 p-5 rounded-lg mb-4 border border-gray-200">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div class="flex flex-col">
+                                        <label class="font-semibold mb-2 text-sm text-gray-700">Company Name *</label>
+                                        <input type="text" name="company" required 
+                                            class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <label class="font-semibold mb-2 text-sm text-gray-700">Job Role *</label>
+                                        <input type="text" name="role" required 
+                                            class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <div class="flex flex-col">
+                                        <label class="font-semibold mb-2 text-sm text-gray-700">Duration *</label>
+                                        <input type="text" name="duration" placeholder="e.g., March 2024 - May 2024" required 
+                                            class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <label class="font-semibold mb-2 text-sm text-gray-700">Location *</label>
+                                        <input type="text" name="location" placeholder="e.g., Delhi, India" required 
+                                            class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 gap-4 mb-4">
+                                    <div class="flex flex-col">
+                                        <label class="font-semibold mb-2 text-sm text-gray-700">Responsibilities (one per line) *</label>
+                                        <textarea name="responsibilities" rows="4" placeholder="Enter each responsibility on a new line" required 
+                                            class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 resize-y"></textarea>
+                                        <small class="text-xs text-gray-500 mt-1">Each line will become a bullet point</small>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col">
+                                    <label class="font-semibold mb-2 text-sm text-gray-700">&nbsp;</label>
+                                    <button type="button" class="px-5 py-2.5 bg-red-500 text-white rounded-lg text-sm font-semibold cursor-pointer transition-all duration-300 hover:bg-red-600 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-red-300 w-full" onclick="removeExperience(this)">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Projects Section -->
+                    <div class="mb-8 pb-6 border-b border-gray-200 last:border-b-0">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-5 gap-4">
+                            <h2 class="text-2xl font-bold text-indigo-600">Projects</h2>
+                            <button type="button" class="px-5 py-2.5 bg-indigo-500 text-white rounded-lg text-sm font-semibold cursor-pointer transition-all duration-300 hover:bg-indigo-600 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-300" id="addProject">+ Add Project</button>
+                        </div>
+                        <div id="projectContainer">
+                            <div class="project-entry bg-gray-50 p-5 rounded-lg mb-4 border border-gray-200">
+                                <div class="grid grid-cols-1 gap-4 mb-4">
+                                    <div class="flex flex-col">
+                                        <label class="font-semibold mb-2 text-sm text-gray-700">Project Name *</label>
+                                        <input type="text" name="projectName" required 
+                                            class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <label class="font-semibold mb-2 text-sm text-gray-700">Technologies Used (comma-separated) *</label>
+                                        <input type="text" name="projectTech" placeholder="e.g., HTML, CSS, JavaScript, React" required 
+                                            class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <label class="font-semibold mb-2 text-sm text-gray-700">Project Details (one per line) *</label>
+                                        <textarea name="projectDetails" rows="4" placeholder="Enter each detail on a new line" required 
+                                            class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 resize-y"></textarea>
+                                        <small class="text-xs text-gray-500 mt-1">Each line will become a bullet point</small>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col">
+                                    <label class="font-semibold mb-2 text-sm text-gray-700">&nbsp;</label>
+                                    <button type="button" class="px-5 py-2.5 bg-red-500 text-white rounded-lg text-sm font-semibold cursor-pointer transition-all duration-300 hover:bg-red-600 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-red-300 w-full" onclick="removeProject(this)">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education Section -->
+                    <div class="mb-8 pb-6 border-b border-gray-200 last:border-b-0">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-5 gap-4">
+                            <h2 class="text-2xl font-bold text-indigo-600">Education</h2>
+                            <button type="button" class="px-5 py-2.5 bg-indigo-500 text-white rounded-lg text-sm font-semibold cursor-pointer transition-all duration-300 hover:bg-indigo-600 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-300" id="addEducation">+ Add Education</button>
+                        </div>
+                        <div id="educationContainer">
+                            <div class="education-entry bg-gray-50 p-5 rounded-lg mb-4 border border-gray-200">
+                                <div class="grid grid-cols-1 gap-4 mb-4">
+                                    <div class="flex flex-col">
+                                        <label class="font-semibold mb-2 text-sm text-gray-700">Institution *</label>
+                                        <input type="text" name="institution" required 
+                                            class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <label class="font-semibold mb-2 text-sm text-gray-700">Degree / Class *</label>
+                                        <input type="text" name="degree" placeholder="e.g., Bachelor of Technology in AI/ML (GPA: 6.00/10.00)" required 
+                                            class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="flex flex-col">
+                                        <label class="font-semibold mb-2 text-sm text-gray-700">Duration *</label>
+                                        <input type="text" name="year" placeholder="e.g., Oct 2021 - June 2025" required 
+                                            class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <label class="font-semibold mb-2 text-sm text-gray-700">Location *</label>
+                                        <input type="text" name="location" placeholder="e.g., Gr. Noida, UP" required 
+                                            class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                                    </div>
+                                </div>
+                                <div class="flex flex-col mt-4">
+                                    <label class="font-semibold mb-2 text-sm text-gray-700">&nbsp;</label>
+                                    <button type="button" class="px-5 py-2.5 bg-red-500 text-white rounded-lg text-sm font-semibold cursor-pointer transition-all duration-300 hover:bg-red-600 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-red-300 w-full" onclick="removeEducation(this)">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Achievement Section -->
+                    <div class="mb-8 pb-6 border-b border-gray-200 last:border-b-0">
+                        <h2 class="text-2xl font-bold text-indigo-600 mb-5">Achievement</h2>
+                        <div class="flex flex-col">
+                            <label for="achievements" class="font-semibold mb-2 text-sm text-gray-700">Achievements (one per line)</label>
+                            <textarea id="achievements" name="achievements" rows="4" placeholder="Enter each achievement on a new line" 
+                                class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 resize-y"></textarea>
+                            <small class="text-xs text-gray-500 mt-1">Each line will become a list item</small>
+                        </div>
+                    </div>
+
+                    <!-- Coding Profile Links Section -->
+                    <div class="mb-8 pb-6 border-b border-gray-200 last:border-b-0">
+                        <h2 class="text-2xl font-bold text-indigo-600 mb-5">Coding Profile Links</h2>
+                        <div class="flex flex-col">
+                            <label for="codingProfiles" class="font-semibold mb-2 text-sm text-gray-700">Profile Links (one per line)</label>
+                            <textarea id="codingProfiles" name="codingProfiles" rows="3" placeholder="e.g., leetcode/username&#10;geeksforgeeks/username" 
+                                class="px-3 py-3 border-2 border-gray-200 rounded-lg text-base font-sans transition-all duration-300 focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 resize-y"></textarea>
+                            <small class="text-xs text-gray-500 mt-1">Enter each profile link on a new line</small>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col md:flex-row gap-4 mt-8 pt-5 border-t-2 border-gray-200">
+                        <button type="button" class="flex-1 px-8 py-4 bg-indigo-500 text-white rounded-lg text-base font-semibold cursor-pointer transition-all duration-300 hover:bg-indigo-600 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-400 uppercase tracking-wide" id="previewBtn">Refresh Preview</button>
+                        <button type="button" class="flex-1 px-8 py-4 bg-green-500 text-white rounded-lg text-base font-semibold cursor-pointer transition-all duration-300 hover:bg-green-600 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-green-400 uppercase tracking-wide" id="downloadBtn">Download PDF</button>
+                        <button type="button" class="flex-1 px-8 py-4 bg-red-500 text-white rounded-lg text-base font-semibold cursor-pointer transition-all duration-300 hover:bg-red-600 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-400 uppercase tracking-wide" id="clearBtn">Clear All Data</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Preview Section -->
+            <section class="bg-white rounded-xl p-8 shadow-2xl sticky top-5 max-h-[calc(100vh-2.5rem)] overflow-y-auto hidden lg:block animate-fade-in" id="previewSection">
+                <div class="flex justify-between items-center mb-5 pb-4 border-b-2 border-indigo-500">
+                    <h2 class="text-2xl font-bold text-indigo-600">Resume Preview</h2>
+                    <button type="button" class="bg-red-500 text-white border-none w-9 h-9 rounded-full text-2xl cursor-pointer flex items-center justify-center transition-all duration-300 hover:bg-red-600 hover:rotate-90 lg:hidden" id="closePreview">&times;</button>
+                </div>
+                <div class="resume-preview bg-white text-black" id="resumePreview" style="font-family: Arial, sans-serif;">
+                    <div id="previewContent"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Image Cropper Modal -->
+    <div id="cropperModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden" style="display: none;">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl p-6 max-w-3xl w-full max-h-[90vh] overflow-y-auto relative">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Crop Profile Picture</h3>
+                    <button type="button" id="closeCropperModal" class="text-gray-500 hover:text-gray-700 text-3xl font-bold leading-none">&times;</button>
+                </div>
+                <div class="mb-4" style="max-height: 500px; min-height: 300px;">
+                    <img id="imageToCrop" style="max-width: 100%; display: block;">
+                </div>
+                <div class="flex gap-3 justify-end">
+                    <button type="button" id="cancelCropBtn" class="px-6 py-2.5 bg-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-400 transition-all">
+                        Cancel
+                    </button>
+                    <button type="button" id="applyCropBtn" class="px-6 py-2.5 bg-indigo-500 text-white rounded-lg font-semibold hover:bg-indigo-600 transition-all">
+                        Apply Crop
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
